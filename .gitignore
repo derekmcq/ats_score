@@ -1,1 +1,7 @@
 .idea/**
+Lib/**
+Scripts/**
+include/**
+uploads/**
+pyvenv.cfg
+__pycache__/**

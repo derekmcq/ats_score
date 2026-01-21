@@ -32,7 +32,7 @@ export default function Home() {
     formData.append('job_description', jobDescription);
     try {
       const response = await axios.post(
-          'http://localhost:3000/analyze',
+          'http://127.0.0.1:8000/analyze',
           formData,
           {
             headers: { 'Content-Type': 'multipart/form-data' },
@@ -40,10 +40,10 @@ export default function Home() {
           }
       );
 
-      atsScore = response.data['ATS Score']
-      matchedKeywords = response.data['Matched Keywords'] as Array;
+      const atsScore = response.data['ATS Score']
+      const matchedKeywords = response.data['Matched Keywords'];
       toast("Here's your ATS Score", {
-        description: `Score: ${atsScore}:\nMatched Keywords: ${matchedKeywords.join(', ')}`
+        description: `Score: ${atsScore}\nMatched Keywords: ${matchedKeywords.join(', ')}`
       })
     } catch (error) {
       console.error('Error uploading: ', error);
@@ -62,11 +62,11 @@ export default function Home() {
 
   return (
     <div className="flex min-h-screen items-center justify-center font-sans">
-      <Toaster />
+      <Toaster duration={10000} position={"top-center"} />
       <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-red sm:items-start">
         <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
           <h1 className="scroll-m-20 text-center text-4xl font-extrabold tracking-tight text-balance">
-            To get started, add a resume and job description to compare to.
+            Add a resume and job description and click the button 🙂
           </h1>
           <Field>
             <FieldLabel htmlFor="picture">Resume</FieldLabel>
@@ -90,7 +90,7 @@ export default function Home() {
           </Field>
           <Button onClick={() => analyzeResume()} disabled={loading}>
             {loading && <Spinner data-icon="inline-start" />}
-            Get ATS Score
+            THE BUTTON
           </Button>
         </div>
       </main>

@@ -1,5 +1,6 @@
 from fastapi import FastAPI, UploadFile, File, Form
 from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
 import os
 import time
 import pymupdf
@@ -7,6 +8,7 @@ import spacy
 from typing import Dict, Optional
 
 app = FastAPI()
+nlp = spacy.load("en_core_web_sm")
 
 app.add_middleware(
     CORSMiddleware,
@@ -32,13 +34,20 @@ async def upload_file(file: UploadFile = File(...)) -> str:
 def extract_text(filepath: str) -> str:
     doc = pymupdf.open(filepath)
     text = "\n".join([page.get_text("text") for page in doc])
+    doc.close()
+    os.remove(filepath)
     return text.strip()
+
+class ResumeAndJobDescription(BaseModel):
+    resume: UploadFile = File(...),
+    job_description: str = '',
 
 @app.post("/analyze/")
 async def analyze(
-        resume: UploadFile = File(...),
-        job_description: str = "",
+        form_data: ResumeAndJobDescription = Form(...),
 ) -> Dict:
+    resume = form_data.resume
+    job_description = form_data.job_description
     resume_path = await upload_file(resume)
     resume_text = extract_text(resume_path)
 
@@ -53,4 +62,3 @@ async def analyze(
         "ATS Score": ats_score,
         "Matched Keywords": list(matched_keywords),
     }
-
